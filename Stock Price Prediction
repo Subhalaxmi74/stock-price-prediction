@@ -1,0 +1,30 @@
+import yfinance as yf
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+# Download stock data (example: Apple)
+data = yf.download("AAPL", start="2020-01-01", end="2023-01-01")
+
+# Use closing price
+data = data[['Close']]
+data['Days'] = range(len(data))
+
+# Train model
+X = data[['Days']]
+y = data['Close']
+
+model = LinearRegression()
+model.fit(X, y)
+
+# Predict next 10 days
+future_days = pd.DataFrame(range(len(data), len(data)+10), columns=['Days'])
+predictions = model.predict(future_days)
+
+print("Future Predictions:", predictions)
+
+# Plot
+plt.plot(data['Close'], label="Actual")
+plt.plot(range(len(data), len(data)+10), predictions, label="Predicted")
+plt.legend()
+plt.show()
